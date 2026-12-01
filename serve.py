@@ -28,7 +28,7 @@ class Handler(SimpleHTTPRequestHandler):
     block=source.read(min(1024*1024,self.remaining))
     if not block:break
     outputfile.write(block);self.remaining-=len(block)
-  except (BrokenPipeError,ConnectionResetError):pass
+  except (BrokenPipeError,ConnectionResetError,ConnectionAbortedError):pass
 if __name__=='__main__':
  from prepare_media import prepare_media
  prepare_media()

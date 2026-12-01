@@ -32,31 +32,34 @@ If the port is already in use, run `python3 serve.py --port 8768 --open` (use `p
 
 ## Three Experiences
 
-The current interface and command recognition use Chinese. The examples below retain the supported commands, with English translations for reference. You can also click the example buttons in the interface.
+The interface and command recognition use English. You can type a command or click the example buttons in the interface.
 
 | Scenario | Actions | Result |
 | --- | --- | --- |
-| Cook along | “回到打蛋，循环这一步” (go back to beating the eggs and loop this step) → “下一步” (next step) → “继续播放” (resume playback) | Seek within the cooking video, loop a segment, move to the next step, and exit the loop. |
-| Listen to the story | “画面里有什么” (what is in the scene?) → “为什么好笑” (why is it funny?) → “继续播放” (resume playback) | Pause the animation, receive a scripted description and follow-up answer, then resume playback. |
-| Discover sound sources | Select the Nemo orb → enable B → pause → press and hold a sound source | Display a sound source and its explanation. You can also open the explanation with Enter or Space on the keyboard. |
+| Cook along | “Go back to where he cracks the eggs and loop it” → “Next step” → “Continue playing” | Seek within the cooking video, loop a segment, move to the next step, undo the last jump, and exit the loop. |
+| Hear the picture | “What is in the frame?” → “Why is it funny?” → “Continue playing” | Pause the cat clip, receive a scripted description and follow-up answer, then resume playback. |
+| Discover sound sources | Select the Nemo orb → enable B → pause → tap or hold a sound source | Display a sound source and its explanation. You can also open the explanation with Enter or Space on the keyboard. |
+
+After a jump, a visible **Undo jump** button—or the typed command “undo jump”—returns to the position and playback mode before that jump. It disappears after one use or when you change scene. Candidate lists include a visible **Cancel** button; Esc also cancels the list and restores the previous playback state.
 
 Open **Nemo orb → Quick Settings → All Settings** to adjust caption layout, text size, theme, and other preferences. Settings are stored in each user's browser and are not shared with other computers.
 
 ## Voice Input and Offline Use
 
-- Microphone permission is requested only when you select the microphone. By default, say “嘿 Nemo” (Hey Nemo) before giving a command.
+- Microphone permission is requested only when you select the microphone. Say “Hey Nemo” or “Hey, Neemo” before giving a command.
 - Speech recognition depends on browser support, device permissions, and network services. Your browser may process speech online; Nemo does not store recordings.
 - Listening stops when you turn off the microphone, open settings, switch scenes, or move the page to the background. It also times out when no input is received.
 - You can complete the demonstration without a microphone by typing commands or selecting the example buttons.
-- The webpage, video, and scripted animations are included in the repository and can run locally after download. Offline speech recognition is not guaranteed.
+- Turning off “Voice control video” only disables spoken playback commands; typed commands and example buttons continue to work.
+- The webpage, video clips, and scripted animation are included in the repository and can run locally after download. Offline speech recognition is not guaranteed.
 
 ## Prototype Scope
 
-**Implemented functionality:** video playback, segment seeking and looping, coordinated settings, caption and sound-source interactions, themes, and locally saved preferences.
+**Implemented functionality:** video playback, segment seeking and looping, one-step undo after a jump, coordinated settings, caption and sound-source interactions, themes, and locally saved preferences.
 
-**Scripted demonstrations:** video understanding, scene questions and answers, captions, sound positions, and beat feedback. The cooking video's text consists of manually written action cues, not a full transcript. The other two scenes are geometric animations without actual audio tracks. The prototype does not include a general-purpose AI backend, physical haptic feedback, account synchronization, or automatic learning.
+**Scripted demonstrations:** video understanding, scene questions and answers, captions, sound positions, and beat feedback. The cooking video's text consists of manually written action cues, not a full transcript. The cat scene is a real clip with music; the street scene is a geometric animation without an audio track. The prototype does not include a general-purpose AI backend, physical haptic feedback, account synchronization, or automatic learning.
 
-The cooking video is a web-compressed version of approximately 20 MB that retains the full duration. Video chunks are stored in `media/cooking/`. On first launch, the server automatically verifies and reassembles them into the playback directory; no separate download is needed. Download the entire repository. See [Design and Limitations](docs/DESIGN_AND_LIMITATIONS.md) for further details and [ATTRIBUTION.md](ATTRIBUTION.md) for asset credits.
+The cooking video is a 49,368,932-byte web-compressed excerpt that retains the full duration (1280 × 676, 30 fps). It is stored as `media/cooking/cooking.mp4`; the cat clip is `dist/assets/cat.mp4`. On first launch, the server verifies and copies the cooking video into the playback directory; no separate download is needed. Download the entire repository. See [Design and Limitations](docs/DESIGN_AND_LIMITATIONS.md) for further details and [ATTRIBUTION.md](ATTRIBUTION.md) for asset credits.
 
 ## Project Structure
 

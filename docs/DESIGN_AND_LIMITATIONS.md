@@ -1,56 +1,59 @@
-# Nemo Next · AS2 交互原型
+# Nemo Next · AS2 Interaction Prototype
 
-依据用户提供的「Nemo_AS2_交互与设置_讨论版」整合制作。这是适用于下载后本地运行的独立版本。
+Built from the team's *Nemo AS2 interaction and settings* discussion build. This is a standalone version that runs locally after download.
 
-## 启动与访问
+## Start and access
 
-请按仓库根目录 README.md 操作。本仓库提供完整网页和约 20 MB 的视频演示版。
+Follow the repository README. The repository contains the complete webpage, the cooking clip, the cat clip, and the geometric street animation.
 
-## 使用场景
+## Context of use
 
-做饭等不方便频繁触屏时按内容定位和循环；通过语音解说了解画面；通过台词、声音提示和声源标注辅助理解声音。用户不需要选择残障身份，所有辅助功能可组合使用。
+Use voice or text to locate and loop a step while cooking; ask for a scene description; or use dialogue captions, sound cues, and a visual beat to follow sound. Users do not have to declare a disability; all assistance can be combined.
 
-## 三条完整演示流程
+## Three complete flows
 
-1. 语音控制：选「跟着做一道菜」→ 点击示例「回到打蛋，循环这一步」→ 真实视频到 00:55 并在 01:01 前后循环 →「下一步」进入调料片段并继续循环 →「继续播放」退出循环。也可输入「跳转到加入调料」，从多个做法中选择；第一种调料在 01:01，第二种在 03:06。
-2. 画面理解：选「听见画面里的故事」→ 播放动画 →「画面里有什么」→ 动画暂停、显示并朗读预设描述 →「为什么好笑」→ 解释声画联系 →「继续播放」恢复动画并结束问答。
-3. 点选辅助：选「发现声音的踪迹」→ 点 Nemo 球 → 开启 B 场景音效 → 关闭设置 → 暂停时长按鸟、钟楼或车辆声源（默认 0.6 秒），键盘 Enter/空格也可打开 → 关闭批注 → 播放 → 显示简短音效提示。A 支持空间气泡/底部字幕；C 在动画播放时提供独立视觉节拍，暂停时停止。
+1. **Cook along**: choose “Cook along” → select “Go back to where he cracks the eggs and loop it” → the real cooking video seeks to 00:55 and loops around 01:01 on **Crack the eggs into the bowl** → “Next step” moves to **Add scallions and salt** and keeps looping → “Continue playing” leaves the loop. **Whisk the egg mixture** starts around 01:10. “Jump to seasoning” offers multiple clips; the first seasoning is at 01:01 and the second at 03:06.
+2. **Hear the picture**: choose “Hear the picture” → play the cat clip → “What is in the frame?” pauses the clip and shows and speaks a preset description → “Why is it funny?” explains the sound–picture joke → “Continue playing” resumes the clip.
+3. **Find the sounds**: choose “Find the sounds” → select the Nemo orb → turn on B → close settings → pause and tap or hold a bird, bell, or vehicle source (a tap opens it; holding uses the 0.6 s setting); Enter/Space also opens it → close the annotation → play → a short sound cue appears. A supports spatial bubbles or bottom captions; C provides an independent visual beat while the animation plays and stops when paused.
 
-## 设置中心
+## Settings centre
 
-球 → 快捷设置 → 全部设置；也可点页面上的「个性化你的 Nemo」。完整设置在对话框内独立滚动，返回视频保留播放位置。菜单包含 12 页。偏好用当前浏览器 localStorage 的 `nemo-next-settings-v1` 保存。
+Orb → Quick Settings → All Settings; or select “Personalize Nemo” on the page. The full settings centre scrolls inside the dialog and keeps the playback position when you return. It has 12 pages. Preferences are stored in the current browser under `nemo-next-settings-v1`.
 
-已接通：A/B/C 开关、字幕布局/说话人/字号/底色、声源标注/长按时长、音乐描述、视觉节拍、主题、较大文字、减少动态、球大小、语音开关/确认/语速/超时/连续对话、画面解说详细程度/开场介绍、原声降低、片段默认播放行为、球旁执行反馈、简短回复。父开关关闭后保留子设置。清除偏好前需确认。
+Connected: A/B/C switches; caption layout, speaker labels, size, and background; sound markers and hold duration; music description; visual beat; theme; larger text; reduced motion; orb size; voice wake word, confirmation, rate, timeout, and continuous conversation; description detail and intro; original-audio ducking; default segment playback; execution feedback; short replies. Child settings are kept when a parent switch is off. Clearing preferences requires confirmation.
 
-概念选项：自动表达偏好学习、对话历史、产品改进、账户同步、声音风格、真实触觉与触觉强度。不会训练、上传、同步或震动。这些选项仅保存选择或提供预览。详细回复为固定文字，不是生成式写作。
+Concept options: automatic preference learning, conversation history, product improvement, account sync, voice style, and real haptics/strength. They only save a choice or show a preview. They do not train, upload, sync, or vibrate. Detailed replies are fixed text, not generated writing.
 
-## 真实语音
+## Real voice
 
-点击麦克风后浏览器才会申请权限。默认开启唤醒词：授权后说「嘿 Nemo」，接着说指令；可一次说「嘿 Nemo，回到打蛋，循环这一步」。也可在设置关闭唤醒词，直接说指令。
+The browser requests microphone permission only after you select the microphone. The wake word is on by default: after permission, say “Hey Nemo” or “Hey, Neemo”, then give a command; you can also say both in one sentence. You can turn the wake word off in settings and speak commands directly.
 
-支持浏览器提供的 SpeechRecognition / webkitSpeechRecognition 与 speechSynthesis；浏览器可能联网处理语音。Nemo 不保存录音、不上传音视频至自建后台。再次点击麦克风、切换场景、打开对话框、页面进入后台或无输入超时会停止监听；已开始的循环保留（切换场景会重置播放）。页面隐藏会暂停视频。
+The prototype uses the browser's SpeechRecognition / webkitSpeechRecognition and speechSynthesis. The browser may process speech online. Nemo does not store recordings or upload audio/video to a self-hosted backend. Listening stops when you select the microphone again, switch scenes, open a dialog, move the page to the background, or when no input arrives before the timeout. A loop already started stays; switching scenes resets playback. Hiding the page pauses the video.
 
-不支持语音识别或权限/网络出错时显示具体反馈，仍可文字输入与示例演示。网页不能保证后台常驻唤醒。首次启动、权限及真实识别准确率需在实际设备人工验证，不能用点击示例代替语音实测。
+If speech recognition is unsupported or permission/network fails, the interface gives a specific message and text input and example commands remain available. The webpage cannot guarantee background wake-word listening. First launch, permission, and real recognition accuracy need human testing on the actual device; example clicks do not replace a real speech test.
 
-## 实现与素材
+## Implementation and assets
 
-- 原生 HTML/CSS/JavaScript，独立设置 iframe 通过同源且校验来源的 postMessage 与播放器同步。
-- HTMLVideoElement 控制真实播放、定位、循环；独立计时器驱动 SVG 动画演示。
-- 做饭视频来自用户已有缓存，美食作家王刚R「番茄炒蛋的6种做法」，BV1Py4y1S7EF。视频源 https://www.bilibili.com/video/BV1Py4y1S7EF/ 。音视频已无损合并；未重新下载视频。
-- 小猫与街景 SVG、设置界面及 Nemo 球形状源自用户提供的讨论版 HTML，整合时补上播放器设置联动。
-- 时间段与关键词在 `dist/data.js`；纯指令匹配在 `dist/core.js`；主交互在 `dist/app.js`。
+- Native HTML/CSS/JavaScript. The standalone settings iframe synchronizes with the player through same-origin, origin-checked `postMessage`.
+- `HTMLVideoElement` drives real playback, seeking, and looping; a separate timer drives the street animation.
+- Cooking video: 美食作家王刚R (Wang Gang R), *Six Ways to Cook Tomato and Egg*, Bilibili BV1Py4y1S7EF. The repository uses a 49,368,932-byte web-compressed excerpt (1280 × 676, 30 fps). Its burned-in Chinese subtitle and creator watermark are kept as part of the source video.
+- Cat clip: 大苟教教教 (Dagou Jiaojiaojiao), Bilibili BV1tmh16dEGU. The full vertical clip is re-encoded for local playback; its on-screen text and platform watermark are kept as part of the source video.
+- Street scene, settings interface, and Nemo orb: original geometric assets; the settings interaction was connected here.
+- Segment times and keywords are in `dist/data.js`; pure command matching is in `dist/core.js`; the main interaction is in `dist/app.js`.
 
-## 明确限制
+## Known limitations
 
-- 不是通用 AI 视频理解。做饭步骤是人工标注；画面问答、音效、字幕与节拍使用预设场景数据。未知指令不执行猜测性跳转。
-- 做饭视频目前显示动作提示，不是完整人声转录；没有其场景音效定位标注。
-- 两个动画场景没有真实音轨，台词和音乐文字是演示。C 仅是按演示节奏的视觉提示，无实际音频节拍提取或设备震动。
-- 时点为人工近似标注，不代表逐帧精度。复杂自由问答尚未接入。
-- 尚未做真实目标用户无障碍测试或屏幕阅读器完整审计；支持基本键盘、可读控件名称、原生模态框、减少动态和字幕替代。声源支持键盘替代长按。
-- 本地运行地址不等于可跨设备访问的提交链接，正式提交前需另行安排可访问的托管或现场运行方式。
+- Not a general AI video-understanding system. Cooking steps are manually annotated; scene answers, sounds, captions, and beats use preset scene data. Unknown commands do not trigger a guessed jump.
+- The cooking video shows action cues, not a full speech transcript; it has no scene-sound annotations.
+- The street scene has no real audio track; dialogue and sound labels are demonstrations. The visual beat follows a demo rhythm; there is no audio beat extraction or device vibration.
+- Times are approximate manual annotations, not frame-accurate. Open-ended Q&A is not connected.
+- No real target-user accessibility test or full screen-reader audit has been run. Basic keyboard use, readable control names, native dialogs, reduced motion, and caption alternatives are supported. Sound sources have a keyboard alternative to long press.
+- The local address is not a cross-device hosted link. A fixed download package or an on-site run is needed for review.
 
-## 验证
+## Verification
 
-2026-11-10：5 项自动化单元检查通过（指令优先级、多候选匹配、步骤边界、视频时间范围、偏好类型校验）。运行：`node --test tests/core.test.cjs`。
+2026-12-01: 8 automated unit checks pass (intent priority, multi-candidate matching, step boundaries, media bounds, preference types, ordinal parsing, chapter anchors, English command mapping). Run: `node --test tests/core.test.cjs`.
 
-浏览器已走查：真实视频定位到 00:55 并进入循环、下一步 01:01、退出循环、多候选选择第二种后 03:06、小猫解说与追问/恢复、声源详情键盘入口、设置双向同步、字幕空间/底部切换、深色主题、减少动态、节拍开启与暂停停止、清除偏好确认与恢复。检查了 390px 手机、662px 中等宽度和 1440px 桌面布局。已验证 0.8 秒鼠标长按打开声源详情；真实麦克风、触屏手感和设备声音输出需人工实测。
+2026-12-01: Edge 150 / 390×844 text-path checks: T2-03 one-step undo (continuous playback, paused, existing loop, once-only; button and typed “undo jump”), T2-02 “sixth method” vs “sixth candidate” disambiguation, visible Cancel and Esc cancel candidate lists and restore the pre-entry playback state, settings and cancel restore the pre-entry playback state, text still works with voice control off, T1 “why is the floor green?” becomes a range prompt, T3 sound detail returns focus to the original marker. Wake aliases (including “Neemo” and near-homophones) pass under simulated recognition. Segment check by frame: 00:55–01:01 is cracking eggs into the bowl, 01:01–01:10 scallions and salt, and whisking starts around 01:10; “go back to where he cracks the eggs”, “puts the eggs in the bowl”, and “egg-beating” each resolve to one correct clip. Candidate lists move focus to the first item and keep Cancel visible on a 390 px screen; a plain tap opens a sound marker. Real microphone, real screen reader, touch feel, and device audio still need human testing.
+
+2026-11-10 browser walkthrough (retained): real video seek to 00:55 and loop, next step 01:01, exit loop, second candidate 03:06, cat description and follow-up/resume, keyboard sound-detail entry, settings synchronization, spatial/bottom captions, dark theme, reduced motion, beat on/off, and reset confirmation. Checked 390 px phone, 662 px medium width, and 1440 px desktop. A 0.8 s mouse hold opens sound detail; real microphone, touch feel, and device audio need human testing.
