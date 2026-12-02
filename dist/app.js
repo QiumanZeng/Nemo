@@ -22,7 +22,7 @@ const fmt=n=>`${String(Math.floor(n/60)).padStart(2,'0')}:${String(Math.floor(n%
 function status(text){$('status').textContent=text;}
 function savePrefs(){try{localStorage.setItem(STORAGE,JSON.stringify(prefs));}catch{status('This setting is active, but the browser could not save your preference.');}applyPrefs();}
 function applyPrefs(){
- document.body.classList.toggle('dark',prefs.theme==='dark'||prefs.theme==='system'&&matchMedia('(prefers-color-scheme:dark)').matches);
+ document.documentElement.classList.toggle('dark',prefs.theme==='dark'||prefs.theme==='system'&&matchMedia('(prefers-color-scheme:dark)').matches);
  document.body.classList.toggle('large-text',prefs.largeText);
  document.body.classList.toggle('reduced',prefs.reduced);
  $('orb').classList.toggle('small',prefs.orbSize==='small');
