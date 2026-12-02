@@ -17,7 +17,7 @@ const video=$('video'),catVideo=$('catVideo');
 const media=()=>scene==='cook'?video:scene==='cat'?catVideo:null;
 const duration=()=>{const m=media();return m?(Number.isFinite(m.duration)?m.duration:scenes[scene].duration):15;};
 const time=()=>{const m=media();return m?m.currentTime:clock;};
-const activeStep=()=>scenes[scene].steps.find(s=>time()>=s.start&&time()<s.end)||scenes[scene].steps[0];
+const activeStep=()=>scenes[scene].steps.find(s=>time()>=s.start&&time()<s.end)||(scene==='cook'?CHAPTERS.map((c,i)=>({id:`chapter-${i}`,title:c.name,start:c.start,end:c.end,chapter:i})).find(c=>time()>=c.start&&time()<c.end):null)||scenes[scene].steps[0];
 const fmt=n=>`${String(Math.floor(n/60)).padStart(2,'0')}:${String(Math.floor(n%60)).padStart(2,'0')}`;
 function status(text){$('status').textContent=text;}
 function savePrefs(){try{localStorage.setItem(STORAGE,JSON.stringify(prefs));}catch{status('This setting is active, but the browser could not save your preference.');}applyPrefs();}
@@ -52,7 +52,31 @@ function applyState(s){
  renderKey='';render();return true;
 }
 function updateUndoButton(){const b=$('undoJump');if(!b)return;b.hidden=!undoState;if(undoState)b.setAttribute('aria-label',`Undo jump, return to ${fmt(undoState.time)}`);}
-function undoJump(){if(!undoState)return;const s=undoState;undoState=null;updateUndoButton();applyState(s);tell('Jump undone. Back to the previous viewing state.',{speak:true});$('play').focus({preventScroll:true});}
+function buildChapterList(){
+ const list=$('chapterList');list.replaceChildren();
+ CHAPTERS.forEach((chapter,index)=>{
+  const group=document.createElement('details');group.open=index===1;
+  const summary=document.createElement('summary');summary.append(document.createTextNode(chapter.name));
+  const stamp=document.createElement('time');stamp.textContent=fmt(chapter.start);summary.append(stamp);group.append(summary);
+  const steps=document.createElement('div');steps.className='chapter-steps';
+  STEPS.filter(step=>step.chapter===index).forEach(step=>{
+   const button=document.createElement('button');button.type='button';button.className='chapter-step';button.dataset.stepId=step.id;
+   const timeLabel=document.createElement('time');timeLabel.textContent=fmt(step.start);
+   const title=document.createElement('span');title.textContent=step.title;button.append(timeLabel,title);
+   button.onclick=()=>{if(scene!=='cook')return;chooseStep(step,'jump');button.focus({preventScroll:true});};
+   steps.append(button);
+  });
+  group.append(steps);list.append(group);
+ });
+}
+function updateChapterList(){
+ $('chapterPanel').hidden=scene!=='cook';if(scene!=='cook')return;
+ const current=activeStep().id;
+ $('chapterList').querySelectorAll('[data-step-id]').forEach(button=>{
+  if(button.dataset.stepId===current)button.setAttribute('aria-current','step');else button.removeAttribute('aria-current');
+ });
+}
+function undoJump(){if(!undoState)return;const s=undoState;undoState=null;updateUndoButton();applyState(s);tell('Jump undone. Back to the previous viewing state.',{speak:false});$('play').focus({preventScroll:true});}
 function cancelChoices(){const entry=pendingChoices?.entry;pendingChoices=null;$('reply').hidden=true;$('replyActions').hidden=true;$('choices').replaceChildren();if(entry)applyState(entry);status('Choice cancelled. Playback state preserved.');$('typeOpen').focus({preventScroll:true});}
 function render(){
  const t=time();
@@ -64,7 +88,7 @@ function render(){
  $('time').textContent=fmt(t);$('duration').textContent=fmt(duration());
  $('progress').max=duration();$('progress').value=t;
  $('animation').classList.toggle('moving',playing);
- renderOverlays();updateUndoButton();
+ renderOverlays();updateUndoButton();updateChapterList();
 }
 function renderOverlays(){
  const t=time(),frame=Math.min(2,Math.floor(t/5));
@@ -122,12 +146,12 @@ function tell(text,{speak=true,speechText=null,choices=[],sticky=false,cancel=fa
  status(text);
 }
 function chooseStep(s,q,entry=null){
- const before=entry||captureState();restoreSound();
+ const before=entry||captureState();stopSpeech();restoreSound();
  const explicitOnce=/play once|only once/i.test(q);
  loopStep=!explicitOnce&&(/loop|repeat/i.test(q)||prefs.loop==='loop')?s:null;
  onceStep=!loopStep&&(explicitOnce||prefs.loop==='once')?s:null;
  seek(s.start);setPlaying(true);pendingChoices=null;undoState=before;updateUndoButton();
- tell(`Back to ${s.title}${loopStep?'. Looping. Say “next step” when ready.':'. Playing.'}`);
+ tell(`Back to ${s.title}${loopStep?'. Looping. Say “next step” when ready.':'. Playing.'}`,{speak:false});
  $('play').focus({preventScroll:true});
 }
 let pendingChoices=null;
@@ -149,6 +173,10 @@ function command(raw,{entry=null,source='text'}={}){
  if(!q){if(entry)applyState(entry);tell('Type a command first, or close this dialog.');return;}
  stopSpeech();
  const start=pendingChoices?.entry||entry||captureState();
+ const intent=NemoCore.classify(q);
+ if(['seek','loop','next','pause','play'].includes(intent)&&!prefs.control&&source==='voice'){applyState(start);tell('Voice control is off. Turn it on in Nemo Settings, or type a command.');return;}
+ const methodStart=scene==='cook'&&intent==='seek'?NemoCore.methodStart(q,CHAPTERS):null;
+ if(methodStart&&(!pendingChoices||/\b(beginning|start|begin|from the top)\b|开头|起点|从头|最开始/i.test(q))){chooseStep(methodStart,q,start);return;}
  if(pendingChoices){
   const choice=NemoCore.parseOrdinal(q);
   if(choice){
@@ -162,25 +190,19 @@ function command(raw,{entry=null,source='text'}={}){
    }
   }
  }
- if(!pendingChoices&&scene==='cook'){
-  const choice=NemoCore.parseOrdinal(q);
-  if(choice&&choice.kind==='method'){const item=NemoCore.chapterAnchor(choice.n,scenes[scene].steps);if(item){chooseStep(item,q,start);return;}}
- }
  pendingChoices=null;
- const intent=NemoCore.classify(q);
  if(intent==='undo'){if(undoState)undoJump();else{applyState(start);tell('There is no jump to undo.');}return;}
  if(intent==='wake'){awake=true;armTimeout();tell('I’m here. Go ahead.',{speak:false});return;}
- if(intent==='cancel'){pendingChoices=null;awake=false;stopSpeech();$('reply').hidden=true;applyState(start);status('Conversation ended. Playback and loop state are preserved.');if(prefs.confirm)say('Cancelled. Playback state preserved.');return;}
- if(intent==='resume'){resume();pendingChoices=null;tell('Okay, continuing. Loop and Q&A ended.');return;}
- if(['seek','loop','next','pause','play'].includes(intent)&&!prefs.control&&source==='voice'){applyState(start);tell('Voice control is off. Turn it on in Nemo Settings, or type a command.');return;}
+ if(intent==='cancel'){pendingChoices=null;awake=false;stopSpeech();$('reply').hidden=true;applyState(start);status('Conversation ended. Playback and loop state are preserved.');return;}
+ if(intent==='resume'){resume();pendingChoices=null;tell('Okay, continuing. Loop and Q&A ended.',{speak:false});return;}
  if(intent==='pause'){setPlaying(false);tell('Video paused. Say “continue playing” when ready.');return;}
- if(intent==='play'){restoreSound();setPlaying(true);tell('Playing.');return;}
- if(intent==='loop'){const before=start;onceStep=null;loopStep=activeStep();seek(loopStep.start);setPlaying(true);undoState=before;updateUndoButton();tell(`Looping: ${loopStep.title}.`);return;}
+ if(intent==='play'){restoreSound();setPlaying(true);tell('Playing.',{speak:false});return;}
+ if(intent==='loop'){const before=start;onceStep=null;loopStep=activeStep();seek(loopStep.start);setPlaying(true);undoState=before;updateUndoButton();tell(`Looping: ${loopStep.title}.`,{speak:false});return;}
  if(intent==='next'){
   const next=NemoCore.nextStep(loopStep||activeStep(),scenes[scene].steps);
   if(!next){applyState(start);tell('This is the last segment. Say “continue playing” to end the loop.');return;}
   const before=start,looping=!!loopStep;restoreSound();onceStep=onceStep?next:null;loopStep=looping?next:null;seek(next.start);setPlaying(true);undoState=before;updateUndoButton();
-  tell(`Moved to ${next.title}${looping?', still looping.':'.'}`);return;
+  tell(`Moved to ${next.title}${looping?', still looping.':'.'}`,{speak:false});return;
  }
  if(intent==='seek'){
   let matches=NemoCore.findSteps(q,scenes[scene].steps);
@@ -275,7 +297,7 @@ function stripWake(text){let s=text,matched=false;for(let i=0;i<2;i++){if(WAKE_G
 function armTimeout(){clearTimeout(sessionTimer);if(micEnabled)sessionTimer=setTimeout(()=>{stopMic();status('No new command for a while. The microphone is off; the current loop stays.');},(+prefs.timeout||20)*1000);}
 function stopMic(){micEnabled=false;awake=false;micGeneration++;clearTimeout(sessionTimer);clearTimeout(restartTimer);if(recognition){recognition.onend=null;try{recognition.abort();}catch{}recognition=null;}micUI();}
 function stopSpeech(){speechToken++;speaking=false;if(speechVolume!==null){const m=media();if(m)m.volume=speechVolume;speechVolume=null;}if('speechSynthesis'in window)speechSynthesis.cancel();if(micEnabled){armTimeout();scheduleRecognition();}}
-function say(text){if(!('speechSynthesis'in window))return;stopSpeech();const token=speechToken;speaking=true;const m=media();speechVolume=m?m.volume:null;if(m)speechVolume=m.volume,m.volume=speechVolume*prefs.duck/100;clearTimeout(sessionTimer);if(recognition)try{recognition.abort();}catch{}const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=prefs.rate;const done=()=>{if(token!==speechToken)return;speaking=false;const mm=media();if(speechVolume!==null&&mm){mm.volume=speechVolume;speechVolume=null;}if(micEnabled){armTimeout();scheduleRecognition();}};u.onend=done;u.onerror=done;speechSynthesis.speak(u);}
+async function say(text){if(!('speechSynthesis'in window))return;stopSpeech();const token=speechToken;speaking=true;const m=media();speechVolume=m?m.volume:null;if(m)speechVolume=m.volume,m.volume=speechVolume*prefs.duck/100;clearTimeout(sessionTimer);if(recognition)try{recognition.abort();}catch{}const u=await NemoSpeech.create(text,prefs.rate);if(token!==speechToken)return;const done=()=>{if(token!==speechToken)return;speaking=false;const mm=media();if(speechVolume!==null&&mm){mm.volume=speechVolume;speechVolume=null;}if(micEnabled){armTimeout();scheduleRecognition();}};u.onend=done;u.onerror=done;speechSynthesis.speak(u);}
 function scheduleRecognition(){clearTimeout(restartTimer);restartTimer=setTimeout(()=>{if(micEnabled&&!speaking&&!recognition)startRecognition();},350);}
 function startRecognition(){
  const R=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -310,4 +332,4 @@ document.addEventListener('keydown',e=>{
  stopMic();stopSpeech();
 });
 $('settingsFrame').addEventListener('load',()=>$('settingsFrame').contentWindow?.postMessage({type:'nemo-sync',value:prefs},location.origin));
-applyPrefs();switchScene('cook');
+buildChapterList();applyPrefs();switchScene('cook');

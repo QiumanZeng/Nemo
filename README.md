@@ -8,7 +8,7 @@ An interactive HCI prototype that you can download and run on your own computer.
 
 No domain name or cloud server is required. Each user runs a local copy on their own computer.
 
-1. Download the review build from the fixed tag: [review-2026-12-02 ZIP](https://github.com/ZHZYANDY/Nemo/archive/refs/tags/review-2026-12-02.zip) and extract the entire archive. The upstream default branch may not contain this build yet. Alternatively, clone the tag with `git clone --branch review-2026-12-02 https://github.com/ZHZYANDY/Nemo.git`.
+1. Download [this branch as a ZIP](https://github.com/QiumanZeng/Nemo/archive/refs/heads/feature/voice-chapter-navigation-2026-12-02.zip) and extract the entire archive. Alternatively, run `git clone --branch feature/voice-chapter-navigation-2026-12-02 --single-branch https://github.com/QiumanZeng/Nemo.git`. These updates are on a separate branch; downloading `main` will not include them.
 2. Install **Python 3.9 or later**. No additional Python packages are needed.
 3. Open a terminal in the extracted project folder and run:
 
@@ -29,6 +29,15 @@ Launcher scripts are also provided: `start.command` for macOS and `start.bat` fo
 If the port is already in use, run `python3 serve.py --port 8768 --open` (use `py -3` on Windows). Start the local server instead of opening `dist/index.html` directly: the server provides a consistent origin for video seeking, settings synchronization, and browser permissions.
 
 **Here, `127.0.0.1` refers to each user's own computer, not the developer's Mac.** After downloading the project, everyone can run their own copy. The local page is available while that copy's server is running. Stopping your server does not affect anyone else's copy.
+
+## Updates in this branch
+
+- Restore **VIDEO CHAPTERS / Where to start?** with 36 clickable cooking steps, independent scrolling, and current-step highlighting. The panel sits on the right on wide screens and below the player on narrow screens.
+- Support method references such as `method3`, `method 3`, `method three`, and `third method`. For example, “Go to the beginning of method three” seeks to **03:40**, while “Jump to seasoning in method three” seeks to **04:11**.
+- Use text-only confirmations after successful jumps, next-step moves, loop starts, playback/resume, and undo. Selecting a candidate stops any ongoing narration.
+- Prefer the **Samantha English voice**, with English fallbacks when unavailable. Player narration and settings preview share the same voice configuration. Spoken numbers use English words.
+
+See [Changes and validation](docs/CHANGES_2026-12-02.md) for details, command examples, and limitations.
 
 ## Three Experiences
 
