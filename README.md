@@ -8,7 +8,7 @@ An interactive HCI prototype that you can download and run on your own computer.
 
 No domain name or cloud server is required. Each user runs a local copy on their own computer.
 
-1. Select **Code → Download ZIP** on this GitHub repository and extract the entire archive. Alternatively, clone the repository with `git clone https://github.com/QiumanZeng/Nemo.git`.
+1. Download the review build from the fixed tag: [review-2026-12-02 ZIP](https://github.com/ZHZYANDY/Nemo/archive/refs/tags/review-2026-12-02.zip) and extract the entire archive. The upstream default branch may not contain this build yet. Alternatively, clone the tag with `git clone --branch review-2026-12-02 https://github.com/ZHZYANDY/Nemo.git`.
 2. Install **Python 3.9 or later**. No additional Python packages are needed.
 3. Open a terminal in the extracted project folder and run:
 

@@ -53,7 +53,7 @@ function applyState(s){
 }
 function updateUndoButton(){const b=$('undoJump');if(!b)return;b.hidden=!undoState;if(undoState)b.setAttribute('aria-label',`Undo jump, return to ${fmt(undoState.time)}`);}
 function undoJump(){if(!undoState)return;const s=undoState;undoState=null;updateUndoButton();applyState(s);tell('Jump undone. Back to the previous viewing state.',{speak:true});$('play').focus({preventScroll:true});}
-function cancelChoices(){const entry=pendingChoices?.entry;pendingChoices=null;$('reply').hidden=true;$('choices').replaceChildren();if(entry)applyState(entry);status('Choice cancelled. Playback state preserved.');$('typeOpen').focus({preventScroll:true});}
+function cancelChoices(){const entry=pendingChoices?.entry;pendingChoices=null;$('reply').hidden=true;$('replyActions').hidden=true;$('choices').replaceChildren();if(entry)applyState(entry);status('Choice cancelled. Playback state preserved.');$('typeOpen').focus({preventScroll:true});}
 function render(){
  const t=time();
  $('playState').textContent=question?'Paused · Describing':loopStep?`${playing?'Looping':'Paused'} · ${loopStep.title}`:playing?'Playing':'Paused';
@@ -114,7 +114,7 @@ function tell(text,{speak=true,speechText=null,choices=[],sticky=false,cancel=fa
  $('replyText').textContent=prefs.length==='short'&&!choices.length?text.split('.')[0]+'.':text;
  $('choices').replaceChildren();
  choices.forEach(({label,action})=>{const b=document.createElement('button');b.textContent=label;b.onclick=action;$('choices').append(b);});
- if(cancel){const b=document.createElement('button');b.textContent='Cancel';b.className='choice-cancel';b.onclick=cancelChoices;$('choices').append(b);}
+ if(cancel){$('replyActions').hidden=false;}else{$('replyActions').hidden=true;}
  const first=$('choices').querySelector('button:not(.choice-cancel)');if(first)first.focus({preventScroll:true});
  if(!prefs.execution&&!choices.length&&!question)$('reply').hidden=true;
  if(speak&&prefs.confirm)say(speechText||(prefs.length==='short'?text.split('.')[0]+'.':text));
@@ -243,7 +243,7 @@ $('orb').onclick=quick;$('quickOpen').onclick=quick;$('allSettings').onclick=ful
 $('typeOpen').onclick=()=>{commandEntry=captureState();$('command').setCustomValidity('');openDialog('commandDialog');$('command').focus();};
 $('commandForm').onsubmit=e=>{e.preventDefault();const input=$('command'),text=input.value;if(!text.trim()){input.setCustomValidity('Type a command first, or close this dialog.');input.reportValidity();return;}input.setCustomValidity('');const entry=commandEntry;commandEntry=null;closeDialog('commandDialog',{restore:false});command(text,{entry,source:'text'});};
 $('command').addEventListener('input',()=>$('command').setCustomValidity(''));
-$('undoJump').onclick=undoJump;
+$('undoJump').onclick=undoJump;$('cancelChoices').onclick=cancelChoices;
 document.querySelectorAll('[data-scene]').forEach(b=>b.onclick=()=>switchScene(b.dataset.scene));
 document.querySelectorAll('[data-pref]').forEach(b=>b.onclick=()=>{prefs[b.dataset.pref]=!prefs[b.dataset.pref];savePrefs();const label={captions:'Dialogue captions',sounds:'Scene sounds',beats:'Music beat'}[b.dataset.pref];status(`${label} ${prefs[b.dataset.pref]?'on':'off'}${b.dataset.pref==='beats'?'. The beat is shown while animated scenes play.':'.'}`);});
 document.querySelectorAll('[data-quick]').forEach(b=>b.onchange=()=>{prefs[b.dataset.quick]=b.checked;savePrefs();});
