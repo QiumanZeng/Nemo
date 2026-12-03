@@ -4,11 +4,21 @@ An interactive HCI prototype that you can download and run on your own computer.
 
 ![Nemo interface preview](docs/preview.png)
 
+## Target device and context of use
+
+**Target device.** Nemo is designed for a **smartphone held in portrait**, at a logical size of **390 × 844 CSS px** (iPhone 14/15 class), with touch input and a short-video viewport. The phone is the product target; the experience is not designed as a desktop-first application.
+
+**Demo view.** On a laptop or desktop browser (Edge or Chrome, 1280 × 720 or larger), the page adds a three-column presentation shell around the phone viewport: the centre panel reproduces the phone experience, and the left and right panels explain the scenes and settings. The shell exists for review and live demonstration; filling a large screen does not change the target device. At 390 px wide, the shell collapses to a single column.
+
+**Context of use.** Nemo supports three viewing situations by function, not by declared identity: a hands-busy viewer who cannot reach the phone while cooking; a blind or low-vision viewer who cannot see the frame; and a deaf or hard-of-hearing viewer who cannot hear dialogue, sound effects, or music. The player, captions, scene description, and sound cues can be combined as needed.
+
+**Supported flows.** The three task flows are **Cook along**, **Hear the picture**, and **Find the sounds**; see [Three Experiences](#three-experiences).
+
 ## Download and Run
 
 No domain name or cloud server is required. Each user runs a local copy on their own computer.
 
-1. Download the review build from the fixed tag: [review-2026-12-02 ZIP](https://github.com/ZHZYANDY/Nemo/archive/refs/tags/review-2026-12-02.zip) and extract the entire archive. The upstream default branch may not contain this build yet. Alternatively, clone the tag with `git clone --branch review-2026-12-02 https://github.com/ZHZYANDY/Nemo.git`.
+1. Download the fixed build from the [review-2026-12-02 ZIP](https://github.com/ZHZYANDY/Nemo/archive/refs/tags/review-2026-12-02.zip) and extract the entire archive. The same code is merged into the upstream `main` branch. Alternatively, clone the tag with `git clone --branch review-2026-12-02 https://github.com/ZHZYANDY/Nemo.git`.
 2. Install **Python 3.9 or later**. No additional Python packages are needed.
 3. Open a terminal in the extracted project folder and run:
 

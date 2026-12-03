@@ -22,7 +22,7 @@ const fmt=n=>`${String(Math.floor(n/60)).padStart(2,'0')}:${String(Math.floor(n%
 function status(text){$('status').textContent=text;}
 function savePrefs(){try{localStorage.setItem(STORAGE,JSON.stringify(prefs));}catch{status('This setting is active, but the browser could not save your preference.');}applyPrefs();}
 function applyPrefs(){
- document.body.classList.toggle('dark',prefs.theme==='dark'||prefs.theme==='system'&&matchMedia('(prefers-color-scheme:dark)').matches);
+ document.documentElement.classList.toggle('dark',prefs.theme==='dark'||prefs.theme==='system'&&matchMedia('(prefers-color-scheme:dark)').matches);
  document.body.classList.toggle('large-text',prefs.largeText);
  document.body.classList.toggle('reduced',prefs.reduced);
  $('orb').classList.toggle('small',prefs.orbSize==='small');
@@ -52,7 +52,13 @@ function applyState(s){
  renderKey='';render();return true;
 }
 function updateUndoButton(){const b=$('undoJump');if(!b)return;b.hidden=!undoState;if(undoState)b.setAttribute('aria-label',`Undo jump, return to ${fmt(undoState.time)}`);}
-function undoJump(){if(!undoState)return;const s=undoState;undoState=null;updateUndoButton();applyState(s);tell('Jump undone. Back to the previous viewing state.',{speak:true});$('play').focus({preventScroll:true});}
+function undoJump(){
+ if(!undoState)return;
+ const s=undoState;undoState=null;updateUndoButton();applyState(s);
+ const mode=question?'Paused · Describing':loopStep?(playing?'Looping':'Paused · Looping'):onceStep?(playing?'Playing once':'Paused · Once'):playing?'Playing':'Paused';
+ tell(`Jump undone. Back to ${activeStep().title} at ${fmt(time())}. ${mode}.`,{speak:true});
+ $('play').focus({preventScroll:true});
+}
 function cancelChoices(){const entry=pendingChoices?.entry;pendingChoices=null;$('reply').hidden=true;$('replyActions').hidden=true;$('choices').replaceChildren();if(entry)applyState(entry);status('Choice cancelled. Playback state preserved.');$('typeOpen').focus({preventScroll:true});}
 function render(){
  const t=time();
@@ -124,7 +130,7 @@ function tell(text,{speak=true,speechText=null,choices=[],sticky=false,cancel=fa
 function chooseStep(s,q,entry=null){
  const before=entry||captureState();restoreSound();
  const explicitOnce=/play once|only once/i.test(q);
- loopStep=!explicitOnce&&(/loop|repeat/i.test(q)||prefs.loop==='loop')?s:null;
+ loopStep=!explicitOnce&&(/loop|repeat|循环|重复/i.test(q)||prefs.loop==='loop')?s:null;
  onceStep=!loopStep&&(explicitOnce||prefs.loop==='once')?s:null;
  seek(s.start);setPlaying(true);pendingChoices=null;undoState=before;updateUndoButton();
  tell(`Back to ${s.title}${loopStep?'. Looping. Say “next step” when ready.':'. Playing.'}`);
